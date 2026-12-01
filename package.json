@@ -1,0 +1,23 @@
+{
+  "name": "bilgi-avi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bilgi Avı - Türkçe bilgi yarışması oyunu",
+  "scripts": {
+    "serve": "npx --yes http-server www -p 8080 -c-1",
+    "sync": "npx cap sync",
+    "icons": "npx capacitor-assets generate --iconBackgroundColor '#2d1b69' --splashBackgroundColor '#1b1440'",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^7.2.0",
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.6.11"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "appId": "com.bilgiavi.oyun",
+  "appName": "Bilgi Avı",
+  "webDir": "www",
+  "backgroundColor": "#1b1440",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

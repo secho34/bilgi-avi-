@@ -1,0 +1,83 @@
+BİLGİ AVI — MAĞAZA METİNLERİ (kopyala-yapıştır)
+================================================
+
+──────────── ORTAK ────────────
+Uygulama adı (en fazla 30 karakter):
+Bilgi Avı: Bilgi Yarışması
+
+Kategori: Oyunlar → Bilgi yarışması (Trivia)
+Fiyat: Ücretsiz (reklam içerir)
+Gizlilik politikası URL'si: (gizlilik sayfasını yayınladığın adres)
+Destek e-postası: (kendi e-postan)
+
+
+──────────── GOOGLE PLAY ────────────
+Kısa açıklama (en fazla 80 karakter):
+283 soru, 7 kategori! Türkçe bilgi yarışmasında rekorunu kır, görevleri tamamla.
+
+Tam açıklama:
+🦉 Bilgi Avı ile bilgini konuştur! Türkçe soru-cevap yarışmasında süreye karşı yarış, jokerlerini akıllıca kullan ve rekorunu kır.
+
+🧠 7 KATEGORİ, 283 SORU
+• Genel Kültür
+• Coğrafya
+• Tarih
+• Bilim
+• Spor
+• Müzik
+• Futbol Kulüpleri
+• Hepsini karıştıran Karışık mod
+
+⏱️ HIZLI VE HEYECANLI
+Her turda 10 soru, her soru için 15 saniye. Ne kadar hızlı cevaplarsan o kadar çok puan kazanırsın. Üst üste 3 doğru cevapta seri bonusu seni bekliyor!
+
+🃏 3 JOKER
+✂️ Yarı yarıya – iki yanlış şıkkı siler
+⏱️ +10 saniye – düşünmek için ek süre
+⏭️ Pas geç – soruyu değiştirir
+
+🎯 GÜNLÜK GÖREVLER
+Her gün 3 yeni görev! Hepsini tamamla, günlük sandığı aç.
+
+🏆 16 BAŞARIM
+Kusursuz tur, Hız Canavarı, Son Saniye, Her Şeyi Bilen… Hepsini açabilecek misin?
+
+🪙 ALTIN TOPLA
+Turlardan, görevlerden ve başarımlardan altın kazan, ekstra joker al.
+
+📴 İNTERNETSİZ OYNA
+Otobüste, okulda, kuyrukta… Bilgi Avı her yerde seninle.
+
+Arkadaşlarınla rekor yarışına gir, gerçek bilgi avcısının kim olduğunu göster! 🦉
+
+Etiketler (Play Console'da seçilecek): Bilgi yarışması, Kelime / Bulmaca, Tek oyunculu, Çevrimdışı
+
+
+──────────── APP STORE ────────────
+Alt başlık / Subtitle (en fazla 30 karakter):
+Türkçe soru-cevap yarışması
+
+Tanıtım metni / Promotional Text (en fazla 170 karakter):
+Yeni: Müzik ve Futbol Kulüpleri kategorileri, günlük görevler ve 16 başarım! 283 soruyla bilgini konuştur, rekorunu kır. 🦉
+
+Anahtar kelimeler / Keywords (en fazla 100 karakter, virgülle, boşluksuz):
+bilgi,yarışma,soru,cevap,genel kültür,quiz,trivia,tarih,futbol,müzik,coğrafya,bulmaca,zeka
+
+Açıklama / Description:
+(Google Play "Tam açıklama" metninin aynısını kullan.)
+
+Telif hakkı / Copyright:
+2026 (adın soyadın)
+
+Yaş derecesi: Anketi dürüstçe doldur, sonuç otomatik belirlenir (bu oyun için genelde 4+).
+
+
+──────────── GÖRSELLER (bu klasörde) ────────────
+Google Play:
+• googleplay-ikon-512.png            → Uygulama simgesi
+• googleplay-tanitim-1024x500.png    → Öne çıkan görsel (Feature graphic)
+• googleplay-1.png … googleplay-5.png → Telefon ekran görüntüleri
+
+App Store:
+• appstore-1.png … appstore-5.png    → iPhone 6,9" ekran görüntüleri (1290×2796)
+  (App Store Connect bunları 6,9" ve 6,5" yuvalarında kabul eder)

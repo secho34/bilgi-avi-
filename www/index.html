@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1440">
+<title>Bilgi Avı</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ANA MENÜ -->
+<section id="menu" class="screen active">
+  <div class="top-row">
+    <div class="coin-pill">🪙 <span class="coin-val">0</span></div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="achBtn" aria-label="Başarımlar">🏆</button>
+    <button class="icon-btn" id="soundBtn" aria-label="Ses">🔊</button>
+  </div>
+  <div class="logo">
+    <span class="emoji">🦉</span>
+    <h1>Bilgi Avı</h1>
+    <p>10 soru · 15 saniye · 3 joker</p>
+  </div>
+  <button class="quest-banner" id="questBanner">
+    <span class="ic">🎯</span>
+    <span class="tx"><b>Günlük Görevler</b><small id="questSub">0 / 3 tamamlandı</small></span>
+    <span class="go">›</span>
+  </button>
+  <div class="section-title">Kategori seç</div>
+  <div class="cat-grid" id="catGrid"></div>
+  <div class="footer-note"><span id="totalNote"></span> · 🏆 <span id="achNote"></span></div>
+</section>
+
+<!-- GÜNLÜK GÖREVLER -->
+<section id="quests" class="screen">
+  <div class="page-head">
+    <button class="icon-btn" data-back aria-label="Geri">‹</button>
+    <h2>🎯 Günlük Görevler</h2>
+    <div class="coin-pill">🪙 <span class="coin-val">0</span></div>
+  </div>
+  <p class="sub-note" id="resetNote"></p>
+  <div class="list" id="questList"></div>
+  <button class="btn primary ad-btn" id="adCoinsBtn">🎬 Reklam izle</button>
+</section>
+
+<!-- BAŞARIMLAR -->
+<section id="achievements" class="screen">
+  <div class="page-head">
+    <button class="icon-btn" data-back aria-label="Geri">‹</button>
+    <h2>🏆 Başarımlar</h2>
+    <div class="coin-pill">🪙 <span class="coin-val">0</span></div>
+  </div>
+  <p class="sub-note" id="achCount"></p>
+  <div class="list" id="achList"></div>
+</section>
+
+<!-- OYUN -->
+<section id="game" class="screen">
+  <div class="hud">
+    <button class="icon-btn" id="quitBtn" aria-label="Çık">✕</button>
+    <div class="progress"><span id="qNum">1 / 10</span><small id="catName"></small></div>
+    <div class="score-pill">⭐ <span id="score">0</span></div>
+  </div>
+  <div class="timer" id="timer"><div id="timerBar"></div></div>
+  <div class="time-label"><span id="timeText">15</span> sn</div>
+  <div class="qcard">
+    <span class="chip" id="qChip"></span>
+    <h2 id="question"></h2>
+  </div>
+  <div class="answers" id="answers"></div>
+  <div class="streak" id="streak"></div>
+  <div class="jokers">
+    <button class="joker" id="jFifty"><span>✂️</span>Yarı yarıya<em></em></button>
+    <button class="joker" id="jTime"><span>⏱️</span>+10 sn<em></em></button>
+    <button class="joker" id="jSkip"><span>⏭️</span>Pas geç<em></em></button>
+  </div>
+</section>
+
+<!-- SONUÇ -->
+<section id="result" class="screen">
+  <div class="result">
+    <div class="stars" id="stars"></div>
+    <h2 id="resTitle"></h2>
+    <p class="sub" id="resSub"></p>
+    <div class="big-score" id="resScore">0</div>
+    <div id="recordWrap"></div>
+    <div class="coins-earned" id="coinsEarned"></div>
+    <div class="stats">
+      <div class="stat"><b id="resCorrect">0</b><small>Doğru</small></div>
+      <div class="stat"><b id="resWrong">0</b><small>Yanlış</small></div>
+      <div class="stat"><b id="resStreak">0</b><small>En uzun seri</small></div>
+    </div>
+    <button class="btn gold small" id="doubleBtn">🎬 Reklam izle, altınını 2'ye katla</button>
+    <button class="btn primary" id="againBtn">Tekrar Oyna</button>
+    <button class="btn ghost" id="menuBtn">Ana Menü</button>
+  </div>
+</section>
+
+<!-- Ortak diyalog kutusu -->
+<div class="modal" id="dialog">
+  <div class="box">
+    <div class="big-ic" id="dlgIcon"></div>
+    <h3 id="dlgTitle"></h3>
+    <p id="dlgText"></p>
+    <div id="dlgBtns"></div>
+  </div>
+</div>
+
+<!-- Bildirim -->
+<div class="toast" id="toast"></div>
+
+<!-- Tarayıcıda reklam simülasyonu (telefonda gerçek AdMob reklamı açılır) -->
+<div class="ad-sim" id="adSim">
+  <span class="tag">TEST REKLAMI</span>
+  <button class="close" id="adSimClose" aria-label="Kapat">✕</button>
+  <div style="font-size:56px">🎬</div>
+  <div class="count" id="adSimCount">5</div>
+  <p>Tarayıcı önizlemesi: Uygulamada burada Google AdMob ödüllü reklamı oynar. Sonuna kadar izlersen ödülü alırsın; erken kapatırsan ödül verilmez.</p>
+</div>
+
+<script src="js/questions.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Codemagic: iOS sürümünü bulutta (Mac'siz) derleyip TestFlight'a yükler.
+# Kurulum adımları için README.md → "iPhone'dan App Store" bölümüne bak.
+workflows:
+  ios-appstore:
+    name: iOS → App Store Connect
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: BilgiAviASC   # Codemagic'te bu adla oluşturacağın App Store Connect API anahtarı
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.bilgiavi.oyun
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Paketleri kur
+        script: npm ci
+      - name: Web dosyalarını iOS projesine kopyala
+        script: npx cap sync ios
+      - name: İmza profillerini ayarla
+        script: xcode-project use-profiles
+      - name: Yapı numarasını artır
+        script: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" ios/App/App.xcodeproj/project.pbxproj
+      - name: IPA derle
+        script: |
+          xcode-project build-ipa \
+            --project "ios/App/App.xcodeproj" \
+            --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
