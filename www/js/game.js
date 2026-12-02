@@ -35,7 +35,10 @@
 
   // ---------- Yardımcılar ----------
   const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const catById = id => CATEGORIES.find(c => c.id === id);
+  const ALL_CATS = () => [...CATEGORIES, ...(window.PREMIUM_CATEGORIES || [])];
+  const catById = id => ALL_CATS().find(c => c.id === id);
+  const isPremium = id => (window.PREMIUM_CATEGORIES || []).some(c => c.id === id);
+  const qKey = q => q.q + (q.e || "");
   const MIXED = { id: "karisik", name: "Karışık", icon: "🎲", color: "#c026d3" };
   const catName = id => id === MIXED.id ? MIXED.name : catById(id).name;
   function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
@@ -67,13 +70,14 @@
   // ---------- Menü ----------
   function renderMenu() {
     const grid = $("catGrid"); grid.innerHTML = "";
-    [MIXED, ...CATEGORIES].forEach(c => {
+    [MIXED, ...ALL_CATS()].forEach(c => {
       const b = document.createElement("button");
-      b.className = "cat" + (c === MIXED ? " mixed" : "");
-      const bs = best[c.id] ? `En iyi: ${best[c.id]}` : "Henüz oynanmadı";
+      const locked = isPremium(c.id) && !P.isUnlocked(c.id);
+      b.className = "cat" + (c === MIXED ? " mixed" : "") + (locked ? " locked" : "") + (isPremium(c.id) ? " premium" : "");
+      const bs = locked ? `🔒 ${c.price} 🪙 ile aç` : best[c.id] ? `En iyi: ${best[c.id]}` : "Henüz oynanmadı";
       b.innerHTML = `<div class="ic" style="background:${c === MIXED ? "rgba(255,255,255,.2)" : c.color + "33"}">${c.icon}</div>
                      <div><div class="nm">${c.name}</div><div class="best">${bs}</div></div>`;
-      b.onclick = () => { sfx.click(); start(c.id); };
+      b.onclick = () => { sfx.click(); locked ? askUnlock(c) : start(c.id); };
       grid.appendChild(b);
     });
     const total = Object.values(QUESTIONS).reduce((s, q) => s + q.length, 0);
@@ -85,11 +89,92 @@
     $("questSub").textContent = ready > 0 ? `🎁 ${ready} ödül seni bekliyor!` : P.bonusClaimed ? "Bugünün tüm görevleri bitti 🎉" : `${done} / ${qs.length} tamamlandı`;
     const achs = P.getAchievements();
     $("achNote").textContent = `${achs.filter(a => a.unlocked).length}/${achs.length}`;
+    $("vipBadge").style.display = P.isVip ? "" : "none";
     renderCoins();
   }
   $("soundBtn").onclick = () => { soundOn = !soundOn; store.set("sound", soundOn); renderMenu(); sfx.click(); };
   $("questBanner").onclick = () => { sfx.click(); renderQuests(); show("quests"); };
   $("achBtn").onclick = () => { sfx.click(); renderAchievements(); show("achievements"); };
+  $("shopBtn").onclick = () => { sfx.click(); openShop(); };
+  document.querySelectorAll(".coin-pill").forEach(el => el.onclick = () => { if (!$("game").classList.contains("active")) { sfx.click(); openShop(); } });
+
+  // Kilitli soru paketini altınla aç
+  async function askUnlock(c) {
+    const enough = P.coins >= c.price;
+    const choice = await dialog({
+      icon: c.icon, title: `${c.name} paketi`,
+      text: `${QUESTIONS[c.id].length} yeni soru! Bu paketi ${c.price} altınla kalıcı olarak açabilirsin. (Sende ${P.coins} altın var.)`,
+      buttons: [
+        { label: enough ? `🔓 ${c.price} 🪙 ile aç` : `🔒 ${c.price - P.coins} altın eksik`, value: "unlock", cls: "gold", disabled: !enough },
+        { label: "🛒 Altın al", value: "shop", cls: "primary" },
+        { label: "Vazgeç", value: null },
+      ],
+    });
+    if (choice === "unlock" && P.unlockPack(c.id, c.price)) {
+      sfx.win(); P.toast(c.icon, `${c.name} açıldı!`, "Yeni sorular seni bekliyor"); renderMenu();
+    } else if (choice === "shop") openShop();
+  }
+
+  // ---------- Mağaza ----------
+  let shopReturn = "menu";
+  function openShop() {
+    shopReturn = $("result").classList.contains("active") ? "result" : "menu";
+    renderShop(); show("shop");
+  }
+  $("shopBack").onclick = () => { sfx.click(); if (shopReturn === "menu") renderMenu(); show(shopReturn); };
+  async function buyProduct(id) {
+    sfx.click();
+    const ok = await IAP.buy(id, dialog);
+    if (ok) {
+      sfx.win();
+      const p = IAP.PRODUCTS[id];
+      P.toast(p.icon, p.vip ? "VIP oldun! 💎" : `+${p.coins} altın eklendi!`, "Satın aldığın için teşekkürler");
+    } else P.toast("😕", "Satın alma tamamlanmadı", "İptal edildi ya da bir sorun oluştu");
+    renderShop();
+  }
+  function renderShop() {
+    const pr = IAP.PRODUCTS;
+    // Başlangıç paketi (bir kez)
+    const starter = $("shopStarter");
+    starter.style.display = P.store.get("starterBought", false) ? "none" : "";
+    $("starterPrice").textContent = IAP.price("baslangic_paketi");
+    // Altın paketleri
+    const grid = $("coinPacks"); grid.innerHTML = "";
+    ["altin_500", "altin_1500", "altin_5000"].forEach(id => {
+      const p = pr[id], b = document.createElement("button");
+      b.className = "pack";
+      b.innerHTML = `${p.badge ? `<span class="badge">${p.badge}</span>` : ""}<div class="ic">${p.icon}</div>
+        <div class="amt">${p.coins.toLocaleString("tr-TR")} 🪙</div><div class="price"></div>`;
+      b.querySelector(".price").textContent = IAP.price(id);
+      b.onclick = () => buyProduct(id);
+      grid.appendChild(b);
+    });
+    // VIP
+    const vb = $("vipBuy");
+    vb.disabled = P.isVip;
+    vb.textContent = P.isVip ? "✔ VIP üyesisin" : `VIP ol — ${IAP.price("vip")}`;
+    // Soru paketleri
+    const list = $("packList"); list.innerHTML = "";
+    (window.PREMIUM_CATEGORIES || []).forEach(c => {
+      const open = P.isUnlocked(c.id);
+      const el = document.createElement("div");
+      el.className = "item" + (open ? " unlocked" : "");
+      el.innerHTML = `<div class="ic">${c.icon}</div><div class="body"><div class="t">${c.name}</div><div class="d">${QUESTIONS[c.id].length} soru</div></div><div class="reward"></div>`;
+      const r = el.querySelector(".reward");
+      if (open) r.textContent = "✔ Açık";
+      else { const b = document.createElement("button"); b.className = "claim"; b.textContent = `${c.price} 🪙`; b.onclick = () => askUnlock(c).then(renderShop); r.appendChild(b); }
+      list.appendChild(el);
+    });
+    renderCoins();
+  }
+  $("starterBuy").onclick = () => buyProduct("baslangic_paketi");
+  $("vipBuy").onclick = () => buyProduct("vip");
+  $("restoreBtn").onclick = async () => {
+    sfx.click();
+    const vip = await IAP.restore();
+    P.toast(vip ? "💎" : "ℹ️", vip ? "VIP üyeliğin geri yüklendi" : "Geri yüklenecek satın alım bulunamadı", "");
+    renderShop();
+  };
   document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { sfx.click(); renderMenu(); show("menu"); });
 
   // ---------- Günlük görevler ekranı ----------
@@ -127,13 +212,14 @@
 
     const left = P.adsLeftToday();
     $("adCoinsBtn").disabled = left <= 0;
-    $("adCoinsBtn").textContent = left > 0 ? `🎬 Reklam izle, +${P.AD_COINS} 🪙 kazan (${left} hak)` : "🎬 Bugünkü reklam hakların bitti";
+    $("adCoinsBtn").textContent = left <= 0 ? "🎬 Bugünkü haklarının hepsini kullandın"
+      : P.isVip ? `💎 VIP: Reklamsız +${P.AD_COINS} 🪙 al (${left} hak)` : `🎬 Reklam izle, +${P.AD_COINS} 🪙 kazan (${left} hak)`;
     const tick = () => { const ms = P.msToReset(), h = ms / 3.6e6 | 0, m = (ms % 3.6e6) / 6e4 | 0; $("resetNote").textContent = `Yeni görevlere: ${h} sa ${m} dk`; };
     tick(); clearInterval(resetTimer); resetTimer = setInterval(tick, 30000);
   }
   $("adCoinsBtn").onclick = async () => {
     if (P.adsLeftToday() <= 0) return;
-    const ok = await Ads.showRewarded();
+    const ok = P.isVip ? true : await Ads.showRewarded();
     if (ok) { P.rewardAdWatched(); sfx.coin(); P.toast("🎬", `+${P.AD_COINS} altın kazandın!`, "İzlediğin için teşekkürler"); }
     else P.toast("😕", "Reklam tamamlanmadı", "Şu an reklam yok ya da erken kapatıldı");
     renderQuests();
@@ -156,20 +242,20 @@
   // ---------- Oyun ----------
   let S = null, timerId = null;
   let seen = store.get("seen", []);
-  function markSeen(q) { seen = seen.filter(x => x !== q.q); seen.push(q.q); if (seen.length > 400) seen = seen.slice(-400); store.set("seen", seen); }
+  function markSeen(q) { const k = qKey(q); seen = seen.filter(x => x !== k); seen.push(k); if (seen.length > 400) seen = seen.slice(-400); store.set("seen", seen); }
 
   function start(catId) {
     let pool = catId === MIXED.id
-      ? CATEGORIES.flatMap(c => QUESTIONS[c.id].map(q => ({ ...q, cat: c.id })))
+      ? ALL_CATS().filter(c => !isPremium(c.id) || P.isUnlocked(c.id)).flatMap(c => QUESTIONS[c.id].map(q => ({ ...q, cat: c.id })))
       : QUESTIONS[catId].map(q => ({ ...q, cat: catId }));
     // Daha önce görülmemiş sorular önce gelsin (tekrarı azaltır)
     const seenSet = new Set(seen);
-    pool = [...shuffle(pool.filter(q => !seenSet.has(q.q))), ...shuffle(pool.filter(q => seenSet.has(q.q)))];
+    pool = [...shuffle(pool.filter(q => !seenSet.has(qKey(q)))), ...shuffle(pool.filter(q => seenSet.has(qKey(q))))];
     S = {
       catId, questions: pool.slice(0, ROUND), reserve: pool.slice(ROUND),
       idx: 0, score: 0, correct: 0, streak: 0, maxStreak: 0,
       timeLeft: TIME, elapsed: 0, locked: false, paused: false,
-      jokers: { fifty: true, time: true, skip: true }, jokersUsed: 0, adRefillUsed: false,
+      jokers: { fifty: true, time: true, skip: true }, jokersUsed: 0, adRefillUsed: false, vipRefills: {},
       fast: 0, fastest: 99, clutch: false,
     };
     $("catName").textContent = catName(catId);
@@ -188,6 +274,8 @@
     $("qChip").textContent = `${cat.icon} ${cat.name}`;
     $("qChip").style.background = cat.color;
     $("question").textContent = q.q;
+    $("qEmoji").textContent = q.e || "";
+    $("qEmoji").style.display = q.e ? "" : "none";
     const box = $("answers"); box.innerHTML = "";
     shuffle(q.a).forEach((txt, i) => {
       const b = document.createElement("button");
@@ -295,6 +383,8 @@
     if (S.locked || S.paused) return;
     if (k === "fifty" && document.querySelectorAll(".ans.hidden").length >= 2) return; // zaten yarıya inmiş
     if (S.jokers[k]) { S.jokers[k] = false; applyJoker(k); return; }
+    // VIP: her jokeri turda bir kez daha ücretsiz kullan
+    if (P.isVip && !S.vipRefills[k]) { S.vipRefills[k] = true; P.toast("💎", "VIP: Ücretsiz joker", JOKERS[k].name); applyJoker(k); return; }
     // Joker kullanılmış: reklam ya da altınla tekrar kullan
     S.paused = true;
     const j = JOKERS[k];
@@ -336,11 +426,18 @@
     // Altın ödülü: doğru başına 5 + yıldız bonusu
     lastEarned = S.correct * 5 + [0, 0, 10, 30][stars];
     doubled = false;
-    P.addCoins(lastEarned);
-    $("coinsEarned").textContent = `+${lastEarned} 🪙 kazandın`;
-    $("doubleBtn").disabled = lastEarned === 0;
-    $("doubleBtn").style.display = lastEarned > 0 ? "" : "none";
-    $("doubleBtn").textContent = `🎬 Reklam izle, altınını 2'ye katla (+${lastEarned})`;
+    if (P.isVip && lastEarned > 0) {
+      doubled = true;
+      P.addCoins(lastEarned * 2);
+      $("coinsEarned").textContent = `+${lastEarned * 2} 🪙 kazandın (💎 VIP 2 kat)`;
+      $("doubleBtn").style.display = "none";
+    } else {
+      P.addCoins(lastEarned);
+      $("coinsEarned").textContent = `+${lastEarned} 🪙 kazandın`;
+      $("doubleBtn").disabled = lastEarned === 0;
+      $("doubleBtn").style.display = lastEarned > 0 ? "" : "none";
+      $("doubleBtn").textContent = `🎬 Reklam izle, altınını 2'ye katla (+${lastEarned})`;
+    }
 
     show("result");
     if (stars >= 2) sfx.win();
@@ -377,4 +474,5 @@
 
   renderMenu();
   Ads.init();
+  IAP.init().then(() => renderMenu());
 })();

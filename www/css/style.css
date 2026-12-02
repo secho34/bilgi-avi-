@@ -216,3 +216,33 @@
   .joker { padding: 4px; font-size: 11px; }
 }
 #game .jokers { margin-top: auto; padding-top: 10px; }
+
+/* ---------- Mağaza ---------- */
+.coin-pill { cursor: pointer; }
+.vip-badge { font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 10px; background: linear-gradient(135deg, #38bdf8, #a855f7); }
+.cat.premium .ic { position: relative; }
+.cat.locked { opacity: .75; border-style: dashed; }
+.cat.locked .best { color: #fde68a; font-weight: 700; }
+.q-emoji { font-size: 84px; line-height: 1.1; }
+.starter { position: relative; padding: 18px 16px 14px; margin-bottom: 18px; border-radius: 22px;
+  background: linear-gradient(135deg, rgba(251,191,36,.25), rgba(236,72,153,.22)); border: 1px solid rgba(251,191,36,.55); }
+.starter .tag { position: absolute; top: -10px; left: 16px; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: #ef4444; }
+.starter-row { display: flex; align-items: center; gap: 14px; }
+.starter .big { font-size: 46px; }
+.starter b { display: block; font-size: 19px; }
+.starter small { color: var(--muted); }
+.packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.pack { position: relative; padding: 16px 6px 12px; border-radius: 18px; background: var(--card); border: 1px solid var(--card-b); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pack:active { transform: scale(.96); }
+.pack .ic { font-size: 34px; }
+.pack .amt { font-weight: 800; font-size: 15px; color: #fde68a; }
+.pack .price { margin-top: 4px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.14); font-weight: 800; font-size: 13px; }
+.pack .badge { position: absolute; top: -9px; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #22c55e; white-space: nowrap; }
+.vip-card { padding: 16px; margin-bottom: 18px; border-radius: 22px; background: linear-gradient(135deg, rgba(56,189,248,.2), rgba(168,85,247,.28)); border: 1px solid rgba(168,85,247,.55); }
+.vip-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vip-head span { font-size: 28px; }
+.vip-head b { font-size: 19px; }
+.vip-head small { color: var(--muted); width: 100%; margin-left: 38px; margin-top: -4px; }
+.vip-card ul { margin: 10px 0 4px; padding-left: 4px; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+.link-btn { background: none; color: var(--muted); text-decoration: underline; font-size: 14px; padding: 18px 0 6px; }
+.legal { color: var(--muted); font-size: 11px; text-align: center; margin: 0 0 8px; }

@@ -13,7 +13,9 @@
 <section id="menu" class="screen active">
   <div class="top-row">
     <div class="coin-pill">🪙 <span class="coin-val">0</span></div>
+    <span class="vip-badge" id="vipBadge" style="display:none">💎 VIP</span>
     <div class="spacer"></div>
+    <button class="icon-btn" id="shopBtn" aria-label="Mağaza">🛒</button>
     <button class="icon-btn" id="achBtn" aria-label="Başarımlar">🏆</button>
     <button class="icon-btn" id="soundBtn" aria-label="Ses">🔊</button>
   </div>
@@ -55,6 +57,43 @@
   <div class="list" id="achList"></div>
 </section>
 
+<!-- MAĞAZA -->
+<section id="shop" class="screen">
+  <div class="page-head">
+    <button class="icon-btn" id="shopBack" aria-label="Geri">‹</button>
+    <h2>🛒 Mağaza</h2>
+    <div class="coin-pill">🪙 <span class="coin-val">0</span></div>
+  </div>
+
+  <div class="starter" id="shopStarter">
+    <span class="tag">SADECE BİR KEZ</span>
+    <div class="starter-row">
+      <div class="big">🎁</div>
+      <div class="body"><b>Başlangıç Paketi</b><small>1.500 altın · en ucuz fırsat</small></div>
+    </div>
+    <button class="btn gold small" id="starterBuy">Al — <span id="starterPrice"></span></button>
+  </div>
+
+  <div class="section-title">Altın paketleri</div>
+  <div class="packs" id="coinPacks"></div>
+
+  <div class="vip-card">
+    <div class="vip-head"><span>💎</span><b>VIP Üyelik</b><small>tek seferlik ödeme, ömür boyu</small></div>
+    <ul>
+      <li>🪙 Her turda <b>2 kat altın</b> — reklamsız</li>
+      <li>🃏 Her jokeri turda <b>1 kez daha ücretsiz</b> kullan</li>
+      <li>🎬 Görev ekranındaki altın ödüllerini <b>reklam izlemeden</b> al</li>
+    </ul>
+    <button class="btn primary small" id="vipBuy">VIP ol</button>
+  </div>
+
+  <div class="section-title">Soru paketleri</div>
+  <div class="list" id="packList"></div>
+
+  <button class="link-btn" id="restoreBtn">Satın alımları geri yükle</button>
+  <p class="legal">Ödemeler App Store veya Google Play hesabından alınır. Altın ve paketler yalnızca bu oyunda geçerlidir.</p>
+</section>
+
 <!-- OYUN -->
 <section id="game" class="screen">
   <div class="hud">
@@ -66,6 +105,7 @@
   <div class="time-label"><span id="timeText">15</span> sn</div>
   <div class="qcard">
     <span class="chip" id="qChip"></span>
+    <div class="q-emoji" id="qEmoji" style="display:none"></div>
     <h2 id="question"></h2>
   </div>
   <div class="answers" id="answers"></div>
@@ -122,6 +162,7 @@
 <script src="js/questions.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/ads.js"></script>
+<script src="js/iap.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

@@ -16,6 +16,18 @@ window.Progress = (() => {
   function addCoins(n) { coins += n; store.set("coins", coins); emit(); }
   function spendCoins(n) { if (coins < n) return false; coins -= n; store.set("coins", coins); emit(); return true; }
 
+  // ---------- VIP ve açılan soru paketleri ----------
+  let vip = store.get("vip", false);
+  function setVip(v) { vip = !!v; store.set("vip", vip); emit(); }
+  let packs = store.get("packs", {});
+  const isUnlocked = id => !!packs[id];
+  function unlockPack(id, price) {
+    if (packs[id]) return true;
+    if (!spendCoins(price)) return false;
+    packs[id] = Date.now(); store.set("packs", packs); emit();
+    return true;
+  }
+
   // ---------- İstatistikler ----------
   const stats = Object.assign({
     rounds: 0, totalCorrect: 0, perfectRounds: 0, questsDone: 0,
@@ -159,6 +171,7 @@ window.Progress = (() => {
 
   return {
     store, get coins() { return coins; }, addCoins, spendCoins, onChange,
+    get isVip() { return vip; }, setVip, isUnlocked, unlockPack,
     getQuests, claimQuest, claimBonus, allClaimed, claimableCount, get bonusClaimed() { return ensureDaily().bonusClaimed; },
     adsLeftToday, rewardAdWatched, msToReset, AD_COINS, ALL_BONUS,
     getAchievements, onRoundEnd, toast,

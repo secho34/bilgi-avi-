@@ -4,7 +4,7 @@ Tek koddan **iOS (App Store)** ve **Android (Google Play)** uygulaması çıkan 
 HTML5 ile yazıldı, [Capacitor](https://capacitorjs.com) ile yerel uygulamaya dönüştürülüyor.
 
 ## Oyun özellikleri
-- **7 kategori, 283 soru:** Genel Kültür, Coğrafya, Tarih, Bilim, Spor, 🎵 Müzik, ⚽ Futbol Kulüpleri. Ayrıca hepsini karıştıran bir mod var.
+- **10 kategori, 375 soru** (3 tanesi altınla açılan paket: 🎬 Film & Dizi, 🏳️ Bayraklar, 🌟 Ünlüler). Ücretsiz kategoriler: Genel Kültür, Coğrafya, Tarih, Bilim, Spor, 🎵 Müzik, ⚽ Futbol Kulüpleri. Ayrıca hepsini karıştıran bir mod var.
 - Her turda 10 soru sorulur, her soru için 15 saniye süre vardır. Oyun önce daha önce görülmemiş soruları sorar, böylece tekrar azalır.
 - **Puan:** Doğru cevap 100 puan getirir, artan her saniye için +10 eklenir. Üst üste 3 doğrudan sonra her doğruya +50 seri bonusu verilir.
 - **3 joker:** ✂️ Yarı yarıya, ⏱️ +10 saniye, ⏭️ Pas geç. Her biri turda bir kez ücretsizdir. Sonrasında 🎬 reklam izleyerek ya da 🪙 30 altınla tekrar kullanılabilir.
@@ -43,6 +43,7 @@ Yeni kategori eklemek için `CATEGORIES` listesine bir satır, `QUESTIONS` için
 ## Görev, başarım ve ekonomi ayarları
 - Görev listesi, ödüller ve günlük reklam hakkı: `www/js/progress.js` dosyasındaki `QUEST_POOL`, `AD_COINS`, `AD_DAILY_LIMIT` ve `ACHIEVEMENTS`.
 - Joker fiyatı (`JOKER_PRICE`) ve tur sonu altın formülü: `www/js/game.js`.
+- Soru paketi fiyatları: `www/js/questions.js` → `PREMIUM_CATEGORIES`. Satın alma ürünleri: `www/js/iap.js`.
 
 ## Kurulum (bir kez)
 1. [Node.js](https://nodejs.org) LTS sürümünü kur.
@@ -50,6 +51,31 @@ Yeni kategori eklemek için `CATEGORIES` listesine bir satır, `QUESTIONS` için
 3. Tarayıcıda test etmek için `npm run serve` çalıştır ve http://localhost:8080 adresini aç. Tarayıcıda reklamlar 5 saniyelik bir **simülasyon** olarak görünür.
 
 ---
+
+## 🛒 Uygulama içi satın almalar
+Kod: `www/js/iap.js` (eklenti: `@capgo/native-purchases`). Ürünler mağazalarda **aynı kimliklerle** oluşturulmalı:
+
+| Ürün kimliği | Google Play türü | App Store türü | Verdiği | Önerilen fiyat |
+|---|---|---|---|---|
+| `baslangic_paketi` | Tek seferlik ürün | Consumable (Tüketilebilir) | 1.500 altın (oyunda 1 kez gösterilir) | 14,99 ₺ |
+| `altin_500` | Tek seferlik ürün | Consumable | 500 altın | 19,99 ₺ |
+| `altin_1500` | Tek seferlik ürün | Consumable | 1.500 altın | 49,99 ₺ |
+| `altin_5000` | Tek seferlik ürün | Consumable | 5.000 altın | 129,99 ₺ |
+| `vip` | Tek seferlik ürün | Non-Consumable (Tüketilemez) | VIP: 2 kat altın, ücretsiz ekstra joker, reklamsız ödüller | 79,99 ₺ |
+
+**Google Play:**
+1. Play Console → Ayarlar → **Ödeme profili** oluştur (banka hesabı, vergi bilgisi).
+2. Ürün oluşturabilmek için önce **satın alma izni içeren bir sürüm** yüklenmiş olmalı. 1.1.0 sürümünde bu izin var.
+3. Uygulama → **Para kazanma → Ürünler → Uygulama içi ürünler → Ürün oluştur**. Yukarıdaki kimlikleri ve fiyatları gir, ürünleri **Etkinleştir**.
+4. Test: Ayarlar → **Lisans testi** bölümüne kendi Gmail adresini ekle. Test satın almaları ücretsizdir.
+
+**App Store:**
+1. App Store Connect → **İş (Business) / Anlaşmalar** → "Paid Apps" anlaşmasını imzala, banka ve vergi bilgilerini gir.
+2. Uygulama → **Uygulama İçi Satın Almalar** → (+) ile ürünleri oluştur; her birine ad, açıklama, fiyat ve **inceleme ekran görüntüsü** (mağaza ekranından bir görüntü) ekle.
+3. İlk ürünler, uygulamanın bir sürümüyle **birlikte** incelemeye gönderilir (sürüm sayfasında "Uygulama İçi Satın Almalar" bölümünden ekle).
+4. TestFlight'tan yapılan satın almalar ücretsizdir (sandbox).
+
+Fiyatı değiştirmek için kod değişmez, sadece mağaza panelinden fiyat güncellenir. Oyun fiyatı mağazadan okur.
 
 ## 💰 AdMob kurulumu (para kazanmak için)
 Şu an projede Google'ın resmi **test** reklam kimlikleri var. Test kimlikleri para kazandırmaz ama güvenle test edilebilir.
@@ -75,7 +101,7 @@ Yeni kategori eklemek için `CATEGORIES` listesine bir satır, `QUESTIONS` için
 ---
 
 ## 📱 Sadece telefonla yayınlama
-- **Android dosyası hazır:** `android/app/build/outputs/bundle/release/app-release.aab` (imzalı, sürüm 1.0.0 / kod 1). Bir sonraki sürümde `android/app/build.gradle` içinde `versionCode` değerini artırıp yeniden derlemek gerekir.
+- **Android dosyası hazır:** `android/app/build/outputs/bundle/release/app-release.aab` (imzalı, sürüm 1.1.0 / kod 2). Bir sonraki sürümde `android/app/build.gradle` içinde `versionCode` değerini artırıp yeniden derlemek gerekir.
 - **İmza anahtarı:** `imza/` klasöründe. Bu klasör projeyle birlikte paylaşılmaz, ayrıca yedekle.
 - **iOS:** `codemagic.yaml` ile Codemagic bulutunda Mac olmadan derlenir. Proje bir GitHub deposuna yüklenmeli; Codemagic'e App Store Connect API anahtarı `BilgiAviASC` adıyla eklenmeli.
 - **Mağaza metinleri ve görseller:** `magaza/` klasöründe.
